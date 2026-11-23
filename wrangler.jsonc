@@ -10,12 +10,20 @@
     "html_handling": "none",
     "not_found_handling": "none"
   },
-  "d1_databases": [{
-    "binding": "DB",
-    "database_name": "sun-saphia-cms",
-    "database_id": "23f14d39-7644-41b7-af3f-e5ef858f36cb",
-    "migrations_dir": "migrations"
-  }],
-  "vars": { "SITE_ORIGIN": "", "ADMIN_EMAIL": "kemdinh43@gmail.com" },
-  "observability": { "enabled": true }
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sun-saphia-cms",
+      "database_id": "b15ab04d-fe4b-44e5-910a-1c61f127a455",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "SITE_ORIGIN": "",
+    "ADMIN_EMAIL": "residencesunsaphia@gmail.com"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "account_id": "a36aa96b6c46c5d122a4f79237076ea7"
 }

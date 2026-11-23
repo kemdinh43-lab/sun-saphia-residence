@@ -4,8 +4,9 @@ Landing page HTML/CSS/JS cùng dashboard quản trị, Cloudflare Worker, D1 và
 
 ## Địa chỉ triển khai
 
-- Website: https://sun-saphia-residence.kemdinh43.workers.dev
-- Quản trị: https://sun-saphia-residence.kemdinh43.workers.dev/admin/
+- Website: https://sun-saphia-residence.sun-saphia-residence.workers.dev
+- Quản trị: https://sun-saphia-residence.sun-saphia-residence.workers.dev/admin/
+- Tài khoản Cloudflare bàn giao: `residencesunsaphia@gmail.com`.
 - Chưa chọn tên miền riêng; bản workers.dev được đặt noindex.
 - Chưa kích hoạt R2. Sửa nội dung, viết bài, xuất bản và quản lý yêu cầu tư vấn dùng D1; tải ảnh mới đang tạm tắt.
 - Thông tin đăng nhập được bàn giao riêng, không nằm trong repository hoặc gói source.
@@ -14,7 +15,7 @@ Landing page HTML/CSS/JS cùng dashboard quản trị, Cloudflare Worker, D1 và
 
 Hero phát bản teaser 30 giây do người dùng cung cấp, mặc định không tiếng. Hai MP4 H.264/AAC được host cùng Static Assets: desktop 1600px khoảng 8,5 MB, mobile 960px khoảng 2,9 MB; không cần R2. Chỉ giữ tên, mô tả và vị trí căn giữa trên hero; TVC luôn tắt tiếng, có ảnh dự phòng và điều khiển tạm dừng chỉ hiện khi focus bằng bàn phím; không tự tải khi bật giảm chuyển động, tiết kiệm dữ liệu hoặc mạng 2G. Video dừng khi ra khỏi khung nhìn/ẩn tab. Video hero hiện được cập nhật cùng mã nguồn, không phải qua upload của dashboard.
 
-Trong mục Chuyên viên & đăng ký tư vấn, quản trị được tên, vai trò, một ảnh/alt, số điện thoại/Zalo, email và địa chỉ văn phòng tư vấn của Phạm Thanh Hiếu. Liên kết gọi/Zalo được render từ số hợp lệ ở máy chủ.
+Trong mục Chuyên viên & đăng ký tư vấn, quản trị được tên, vai trò, một ảnh/alt, số điện thoại/Zalo, email và địa chỉ văn phòng tư vấn của Phạm Mạnh Hiếu. Liên kết gọi/Zalo được render từ số hợp lệ ở máy chủ.
 
 ## Những gì đã có
 
