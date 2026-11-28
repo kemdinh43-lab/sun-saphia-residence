@@ -110,6 +110,13 @@ async function receiveLead(request, env) {
 }
 async function route(request, env, ctx) {
   const url = new URL(request.url), path = url.pathname;
+  let canonical;
+  try { canonical = new URL(env.SITE_ORIGIN); } catch {}
+  if (canonical?.protocol === 'https:' &&
+      [canonical.hostname, 'www.' + canonical.hostname].includes(url.hostname) &&
+      url.origin !== canonical.origin) {
+    return Response.redirect(canonical.origin + path + url.search, 308);
+  }
   if (path.startsWith('/api/admin/')) return adminApi(request, env, path);
   if (path === '/api/leads' && request.method === 'POST') return receiveLead(request, env);
   if (!readOnly(request)) throw new HttpError(405, 'Phương thức không được hỗ trợ.');

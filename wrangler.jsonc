@@ -19,11 +19,22 @@
     }
   ],
   "vars": {
-    "SITE_ORIGIN": "",
+    "SITE_ORIGIN": "https://duansunsaphiadanang.vn",
     "ADMIN_EMAIL": "residencesunsaphia@gmail.com"
   },
   "observability": {
     "enabled": true
   },
-  "account_id": "a36aa96b6c46c5d122a4f79237076ea7"
+  "account_id": "a36aa96b6c46c5d122a4f79237076ea7",
+  "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "duansunsaphiadanang.vn",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.duansunsaphiadanang.vn",
+      "custom_domain": true
+    }
+  ]
 }

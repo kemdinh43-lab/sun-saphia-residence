@@ -4,10 +4,10 @@ Landing page HTML/CSS/JS cùng dashboard quản trị, Cloudflare Worker, D1 và
 
 ## Địa chỉ triển khai
 
-- Website: https://sun-saphia-residence.sun-saphia-residence.workers.dev
-- Quản trị: https://sun-saphia-residence.sun-saphia-residence.workers.dev/admin/
+- Website: https://duansunsaphiadanang.vn
+- Quản trị: https://duansunsaphiadanang.vn/admin/
 - Tài khoản Cloudflare bàn giao: `residencesunsaphia@gmail.com`.
-- Chưa chọn tên miền riêng; bản workers.dev được đặt noindex.
+- Tên miền chính thức: `duansunsaphiadanang.vn`; `www` cũng kết nối cùng Worker. Bản workers.dev tiếp tục đặt noindex.
 - Chưa kích hoạt R2. Sửa nội dung, viết bài, xuất bản và quản lý yêu cầu tư vấn dùng D1; tải ảnh mới đang tạm tắt.
 - Thông tin đăng nhập được bàn giao riêng, không nằm trong repository hoặc gói source.
 
@@ -68,7 +68,7 @@ Nội dung bài viết và nội dung landing page có luồng xuất bản riê
 
 ## Chuẩn bị Cloudflare thật
 
-Cấu hình hiện trỏ tới D1 `sun-saphia-cms` của tài khoản triển khai. Tên miền riêng chưa được chọn. Khi dùng lại dự án ở tài khoản khác, tạo D1/R2 riêng và thay ID/email trong `wrangler.jsonc`; không dùng tài nguyên của tài khoản cũ.
+Cấu hình hiện trỏ tới D1 `sun-saphia-cms` của tài khoản triển khai. Tên miền chính thức là `duansunsaphiadanang.vn`. Khi dùng lại dự án ở tài khoản khác, tạo D1/R2 riêng và thay ID/email trong `wrangler.jsonc`; không dùng tài nguyên của tài khoản cũ.
 
 1. Đăng nhập Wrangler đúng tài khoản và kiểm tra bằng `npx wrangler whoami`.
 2. Tạo D1: `npx wrangler d1 create sun-saphia-cms`.
