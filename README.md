@@ -161,3 +161,11 @@ Ba nền trang trí do người dùng cung cấp được đặt một lần t�
 - Không lưu mật khẩu SMTP trong Git hoặc giao diện trình duyệt.
 
 - Mail HTML dùng bố cục bảng rộng tối đa 620px, logo chữ Sun Saphia, xanh ngọc/kem, bảng thông tin và nút liên hệ. SMTP gửi multipart/alternative gồm văn bản và HTML để hỗ trợ Gmail, Outlook và ứng dụng mail di động.
+
+
+## Kho ảnh Cloudinary Free
+
+- Tải PNG/JPEG/WebP tối đa 8 MB ngay tại thư viện, trường ảnh landing page, ảnh bìa và ảnh trong bài viết. Chỉ quản trị viên đăng nhập mới được tải lên; xác thực được thực hiện ở Worker, không tạo upload preset công khai.
+- Áp dụng migration `0004_cloudinary_media.sql`, đặt biến `CLOUDINARY_CLOUD_NAME` và hai Worker secrets `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`. Có đủ cấu hình thì nút tải ảnh tự bật. Không đưa các khóa này vào code trình duyệt hoặc Git.
+- Ảnh Cloudinary vẫn có đường dẫn ổn định `/media/<uuid>.<ext>`; Worker tra cứu và chuyển đến CDN HTTPS của đúng cloud. Ảnh tĩnh/video đang có giữ nguyên trên Static Assets; ảnh R2 cũ vẫn được hỗ trợ nếu còn binding.
+- Tài khoản Cloudinary Free: `residencesunsaphia@gmail.com`, cloud `sm6kqtqc`; đã xác nhận gói $0/25 credits. Hai khóa API lưu trong Worker secrets; không thêm thẻ hoặc bật gói trả phí. Theo dõi hạn mức trong Cloudinary Console; báo lỗi rõ ràng và giữ nguyên bản nháp nếu kho ảnh chưa tiếp nhận được tệp.

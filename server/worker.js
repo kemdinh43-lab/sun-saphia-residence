@@ -1,13 +1,14 @@
-import { HttpError, json, sameOrigin, bodyJson, bytes, secureResponse } from './http.js';
+import { HttpError, json, sameOrigin, bodyJson, secureResponse } from './http.js';
 import { login, logout, requireAdmin, limited } from './auth.js';
 import { schema, defaults, initialize, state, revision, saveDraft, publish, published, renderPage } from './content.js';
 import sections from './sections.json' with { type: 'json' };
 import { listPosts, getPost, savePost, publishPost, publicPosts, articleCard, blogPage, renderArticle } from './posts.js';
 
 import { deliverLeadMail } from './lead-mail.js';
+import { mediaEnabled, uploadMedia, getMedia } from './media.js';
 
 const readOnly = request => ['GET', 'HEAD'].includes(request.method);
-async function adminApi(request, env, path) {
+async function adminApi(request, env, path, ctx) {
   if (!readOnly(request)) sameOrigin(request);
   if (path === '/api/admin/login' && request.method === 'POST') return login(request, env);
   const user = await requireAdmin(request, env);
@@ -16,7 +17,7 @@ async function adminApi(request, env, path) {
   if (!readOnly(request)) await limited(env, 'admin:' + user.email, 120, 60);
   if (path === '/api/admin/content' && request.method === 'GET') {
     await initialize(env);
-    return json({ ...(await state(env)), schema, sections, email: user.email, mediaEnabled: Boolean(env.MEDIA) });
+    return json({ ...(await state(env)), schema, sections, email: user.email, mediaEnabled: mediaEnabled(env) });
   }
   if(path==='/api/admin/posts'&&request.method==='GET')return json({posts:await listPosts(env)});
   if(path==='/api/admin/posts'&&request.method==='POST')return json(await savePost(env,await bodyJson(request,350000),user.email),201);
@@ -68,21 +69,8 @@ async function adminApi(request, env, path) {
     return json({ media: result.results.map(item => ({ ...item, url: '/media/' + item.id })) });
   }
   if (path === '/api/admin/media' && request.method === 'POST') {
-    if (!env.MEDIA) throw new HttpError(503, 'Tải ảnh mới đang tạm tắt. Bạn vẫn có thể dùng đường dẫn ảnh hiện có; kho ảnh sẽ được bật sau.');
-    const data = await bytes(request, 8 * 1024 * 1024);
-    const type = request.headers.get('content-type')?.split(';')[0];
-    const signature = [...data.slice(0, 12)].map(n => String.fromCharCode(n)).join('');
-    const valid = (type === 'image/png' && [137,80,78,71,13,10,26,10].every((n,i) => data[i] === n))
-      || (type === 'image/jpeg' && data[0] === 255 && data[1] === 216 && data[2] === 255)
-      || (type === 'image/webp' && signature.startsWith('RIFF') && signature.slice(8,12) === 'WEBP');
-    if (!valid) throw new HttpError(415, 'Chỉ nhận PNG, JPEG hoặc WebP hợp lệ, tối đa 8 MB.');
-    const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[type];
-    const id = crypto.randomUUID() + '.' + ext;
-    let name; try { name = decodeURIComponent(request.headers.get('x-file-name') || 'image.' + ext).slice(0,200); } catch { throw new HttpError(400, 'Tên ảnh không hợp lệ.'); }
-    await env.MEDIA.put(id, data, { httpMetadata: { contentType: type } });
-    try { await env.DB.prepare('INSERT INTO media(id,original_name,content_type,size) VALUES(?,?,?,?)').bind(id, name, type, data.byteLength).run(); }
-    catch (error) { await env.MEDIA.delete(id); throw error; }
-    return json({ id, url: '/media/' + id, original_name: name }, 201);
+    await limited(env,'media-upload:'+user.email,30,60);
+    return uploadMedia(request,env,ctx);
   }
   if (path === '/api/admin/leads' && request.method === 'GET') {
     const result = await env.DB.prepare('SELECT * FROM leads ORDER BY created_at DESC LIMIT 200').all();
@@ -123,7 +111,7 @@ async function route(request, env, ctx) {
       url.origin !== canonical.origin) {
     return Response.redirect(canonical.origin + path + url.search, 308);
   }
-  if (path.startsWith('/api/admin/')) return adminApi(request, env, path);
+  if (path.startsWith('/api/admin/')) return adminApi(request, env, path, ctx);
   if (path === '/api/leads' && request.method === 'POST') return receiveLead(request, env, ctx);
   if (!readOnly(request)) throw new HttpError(405, 'Phương thức không được hỗ trợ.');
   if (path === '/preview') {
@@ -145,16 +133,7 @@ async function route(request, env, ctx) {
     return blogPage(request,env,{title:'Không tìm thấy bài viết | Sun Saphia',description:'Bài viết chưa được xuất bản hoặc không còn công khai.',body:'<h1>Không tìm thấy bài viết</h1><p>Bài viết chưa được xuất bản hoặc không còn công khai.</p><a href="/bai-viet">Về trang tin tức</a>',path,status:404});
   }
   if (path === '/admin' || path === '/admin/') return env.ASSETS.fetch(new Request(new URL('/admin/index.html', request.url)));
-  if (path.startsWith('/media/')) {
-    if (!env.MEDIA) throw new HttpError(404, 'Không tìm thấy ảnh.');
-    const id = path.slice(7);
-    if (!/^[a-f0-9-]{36}\.(png|jpg|webp)$/.test(id)) throw new HttpError(404, 'Không tìm thấy ảnh.');
-    const object = await env.MEDIA.get(id);
-    if (!object) throw new HttpError(404, 'Không tìm thấy ảnh.');
-    const headers = new Headers({ 'cache-control': 'public, max-age=31536000, immutable' });
-    object.writeHttpMetadata(headers); headers.set('etag', object.httpEtag);
-    return new Response(object.body, { headers });
-  }
+  if (path.startsWith('/media/')) return getMedia(env,path.slice(7));
   if (path === '/robots.txt') {
     let sitemap = ''; try { if (new URL(env.SITE_ORIGIN).origin === url.origin) sitemap = `\nSitemap: ${url.origin}/sitemap.xml\n`; } catch {}
     return new Response(`User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /preview\n${!sitemap ? 'Disallow: /\n' : sitemap}`, { headers: { 'content-type': 'text/plain' } });

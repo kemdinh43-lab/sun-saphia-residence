@@ -108,6 +108,7 @@ async function save() {
 async function uploadImage(file) {
   if(model?.mediaEnabled===false)throw new Error('Tải ảnh mới đang tạm tắt. Hãy dùng đường dẫn ảnh hiện có; kho ảnh sẽ được bật sau.');
   if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 8*1024*1024) throw new Error('Chọn PNG, JPEG hoặc WebP tối đa 8 MB.');
+  message('Đang tải ảnh lên thư viện…');
   return api('media', { method: 'POST', body: file, headers: { 'content-type': file.type, 'x-file-name': encodeURIComponent(file.name) } });
 }
 function mediaCard(item, choose) {

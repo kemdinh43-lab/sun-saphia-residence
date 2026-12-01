@@ -25,7 +25,8 @@
     "SMTP_HOST": "mail90119.maychuemail.com",
     "SMTP_USER": "info@duansunsaphiadanang.vn",
     "LEAD_NOTIFY_EMAIL": "residencesunsaphia@gmail.com",
-    "LEAD_MAIL_ENABLED": "true"
+    "LEAD_MAIL_ENABLED": "true",
+    "CLOUDINARY_CLOUD_NAME": "sm6kqtqc"
   },
   "observability": {
     "enabled": true
