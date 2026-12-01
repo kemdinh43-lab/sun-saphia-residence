@@ -1,4 +1,5 @@
 import { sendSmtp } from './smtp.js';
+import { consultationHtml } from './email-template.js';
 
 export function consultationMessage(lead, kind, env) {
   const details = `Họ tên: ${lead.name}\nSố điện thoại: ${lead.phone}\nEmail: ${lead.email}\nMã yêu cầu: ${lead.id}`;
@@ -6,12 +7,14 @@ export function consultationMessage(lead, kind, env) {
     to: env.LEAD_NOTIFY_EMAIL,
     replyTo: lead.email,
     subject: 'Sun Saphia Residence - Có yêu cầu tư vấn mới',
+    html: consultationHtml(lead,kind,env),
     text: `Website vừa nhận được một yêu cầu tư vấn mới.\n\n${details}\n\nXem và cập nhật trạng thái tại:\n${env.SITE_ORIGIN}/admin/\n\nVui lòng liên hệ khách hàng để xác nhận nhu cầu và thời gian tư vấn.`
   };
   return {
     to: lead.email,
     replyTo: env.LEAD_NOTIFY_EMAIL,
     subject: 'Sun Saphia Residence - Đã nhận yêu cầu tư vấn của bạn',
+    html: consultationHtml(lead,kind,env),
     text: `Xin chào ${lead.name},\n\nCảm ơn bạn đã quan tâm Sun Saphia Residence. Chúng tôi đã nhận được yêu cầu tư vấn với thông tin:\n\n${details}\n\nChuyên viên Phạm Mạnh Hiếu sẽ liên hệ để trao đổi nhu cầu và xác nhận thời gian tư vấn phù hợp. Đây là thư xác nhận đã nhận yêu cầu; lịch hẹn sẽ được thống nhất khi chuyên viên liên hệ.\n\nLiên hệ: 0986026790\nWebsite: ${env.SITE_ORIGIN}/\n\nTrân trọng,\nSun Saphia Residence`
   };
 }

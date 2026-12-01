@@ -17,8 +17,12 @@ test('SMTP handles multiline responses, UTF-8 and accepted mail despite QUIT dis
  const socket=mockSocket(); await sendSmtp(env,{...consultationMessage(lead,'customer',env),id:'mail-id'},()=>socket);
  assert.equal(socket.writes[0],'EHLO duansunsaphiadanang.vn\r\n');
  assert(socket.writes[7].endsWith('\r\n.\r\n'));
- const source=socket.writes[7],body=source.split('\r\n\r\n')[1].replace(/\r\n\.\r\n$/,'');
- assert(Buffer.from(body,'base64').toString().includes('Nguyễn Văn A'));
+ const source=socket.writes[7];
+ assert(source.includes('Content-Type: multipart/alternative;'));
+ const parts=[...source.matchAll(/Content-Type: (text\/(?:plain|html)); charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n([A-Za-z0-9+/=\r\n]+?)\r\n--saphia-alt-/g)];
+ assert.equal(parts.length,2);
+ for(const part of parts) assert(Buffer.from(part[2],'base64').toString().includes('Nguyễn Văn A'));
+ assert.equal(parts[0][1],'text/plain'); assert.equal(parts[1][1],'text/html');
 });
 test('SMTP distinguishes a rejected recipient from an ambiguous DATA disconnect',async()=>{
  for(const [options,uncertain] of [[{rejectRecipient:true},false],[{disconnectAfterData:true},true]]) {
@@ -30,4 +34,17 @@ test('Headers reject injection and acknowledgement does not confirm an appointme
  const customer=consultationMessage(lead,'customer',env),admin=consultationMessage(lead,'admin',env);
  assert.equal(customer.to,lead.email);assert.equal(admin.to,env.LEAD_NOTIFY_EMAIL);assert.equal(admin.replyTo,lead.email);
  assert(customer.text.includes('lịch hẹn sẽ được thống nhất'));assert(customer.text.includes('0986026790'));
+});
+
+test('HTML escapes submitted content and uses distinct actions for staff and customers',()=>{
+ const malicious={...lead,name:'<img src=x onerror=alert(1)>',email:'user@example.test'};
+ for(const kind of ['admin','customer']) {
+  const {html}=consultationMessage(malicious,kind,env);
+  assert(!html.includes('<img src=x')); assert(html.includes('&lt;img src=x onerror=alert(1)&gt;'));
+  assert(!/<script|<iframe|<form/i.test(html));
+  assert(html.includes('max-width:620px')); assert(html.includes('lang="vi"'));
+  assert(Buffer.byteLength(html)<80000);
+  if(kind==='admin') assert(html.includes('https://example.test/admin/'));
+  else {assert(!html.includes('/admin/'));assert(html.includes('https://zalo.me/0986026790'));}
+ }
 });

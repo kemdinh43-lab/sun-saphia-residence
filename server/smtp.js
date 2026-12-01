@@ -14,13 +14,20 @@ const address = value => {
   if (typeof value !== 'string' || !/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value)) throw new Error('Invalid email address');
   return value;
 };
-export function messageSource({ from, to, replyTo, subject, text, id }) {
-  const body = base64(text).match(/.{1,76}/g).join('\r\n');
-  return [
+export function messageSource({ from, to, replyTo, subject, text, html, id }) {
+  const encoded = value => base64(value).match(/.{1,76}/g).join('\r\n');
+  const safeId = id.replace(/[^a-zA-Z0-9-]/g, '');
+  const boundary = 'saphia-alt-' + safeId;
+  const headers = [
     `From: Sun Saphia Residence <${address(from)}>`, `To: <${address(to)}>`,
     `Reply-To: <${address(replyTo)}>`, `Subject: ${encodedSubject(subject)}`,
-    `Date: ${new Date().toUTCString()}`, `Message-ID: <${id.replace(/[^a-zA-Z0-9-]/g, '')}@duansunsaphiadanang.vn>`,
-    'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', body, ''
+    `Date: ${new Date().toUTCString()}`, `Message-ID: <${safeId}@duansunsaphiadanang.vn>`, 'MIME-Version: 1.0'
+  ];
+  if (!html) return [...headers, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', encoded(text), ''].join('\r\n');
+  return [...headers, `Content-Type: multipart/alternative; boundary="${boundary}"`, '',
+    `--${boundary}`, 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', encoded(text),
+    `--${boundary}`, 'Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', encoded(html),
+    `--${boundary}--`, ''
   ].join('\r\n');
 }
 export async function sendSmtp(env, message, connectSocket) {

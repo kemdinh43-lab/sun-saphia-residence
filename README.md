@@ -29,7 +29,7 @@ Trong mục Chuyên viên & đăng ký tư vấn, quản trị được tên, va
 - Lịch sử tối đa 60 phiên bản gần nhất trên giao diện; khôi phục tạo bản nháp mới, không tự xuất bản.
 - Kiểm tra phiên bản khi lưu và xuất bản để tránh ghi đè giữa các cửa sổ.
 - Ảnh upload lưu trong R2, PNG/JPEG/WebP tối đa 8 MB; kiểm tra chữ ký file, không nhận SVG/HTML tải lên.
-- Form tư vấn lưu trong D1; dashboard xem 200 yêu cầu gần nhất và cập nhật trạng thái. Chưa có gửi email tự động.
+- Form tư vấn lưu trong D1; dashboard xem 200 yêu cầu gần nhất và cập nhật trạng thái. Gửi email thông báo nội bộ và xác nhận tiếp nhận cho khách qua webmail P.A.
 - HTML và SEO được render từ cùng bản công khai ở server; ảnh R2 dùng URL bất biến. Bản công khai dự phòng được cache ở từng edge đã phục vụ trang.
 - Không cần deploy lại code khi lưu nội dung hoặc xuất bản.
 
@@ -128,7 +128,7 @@ Integration test chạy Worker riêng ở port 8790, D1/R2 riêng dưới `.wran
 - Chưa có lịch đăng tự động, đa ngôn ngữ hoặc page builder.
 - Danh sách quản trị hiện lấy 200 bài gần nhất, danh sách công khai 100 bài, landing page 3 bài mới nhất; có thể bổ sung phân trang khi nội dung tăng.
 - Trình soạn hỗ trợ định dạng đã liệt kê, không có chế độ nhập HTML tùy ý hoặc font/cỡ chữ tùy ý để giữ nhất quán thiết kế.
-- Không có thông báo email tự động. Nhân viên kiểm tra yêu cầu trong dashboard.
+- Thông báo email tự động đã bật; dashboard vẫn là nơi quản lý trạng thái chính.
 - Giới hạn form theo IP và honeypot đã có; chưa tích hợp Turnstile. Cần theo dõi spam thực tế trước khi chạy chiến dịch lớn.
 - Cache dự phòng là best effort tại edge, không thay thế backup D1. Nếu edge chưa có snapshot và D1 không đọc được, trang trả lỗi thay vì thông tin mẫu.
 - Các key dữ liệu cũ được giữ nguyên khi sắp xếp lại section. Hai trường tiêu đề tin tức mới nhận mặc định từ code nếu đọc revision cũ. Các thay đổi schema khác vẫn cần kế hoạch nâng cấp; không đổi/xóa key tùy tiện.
@@ -159,3 +159,5 @@ Ba nền trang trí do người dùng cung cấp được đặt một lần t�
 - `LEAD_MAIL_ENABLED=false` tạm dừng gửi; vẫn tiếp nhận và lưu form. Chỉ xử lý các tác vụ tạo từ bản tích hợp mail, không gửi hồi tố lead cũ.
 - DNS mail: MX ưu tiên 5 `mail90119.maychuemail.com`, ưu tiên 10 `mx90119.maychuemail.net`; SPF `v=spf1 include:spf.maychuemail.com ~all`; DMARC `v=DMARC1; p=none`. Mail/MX CNAME để DNS only. DKIM lấy thông số từ P.A Việt Nam (không tự tạo khóa khác với khóa máy chủ).
 - Không lưu mật khẩu SMTP trong Git hoặc giao diện trình duyệt.
+
+- Mail HTML dùng bố cục bảng rộng tối đa 620px, logo chữ Sun Saphia, xanh ngọc/kem, bảng thông tin và nút liên hệ. SMTP gửi multipart/alternative gồm văn bản và HTML để hỗ trợ Gmail, Outlook và ứng dụng mail di động.
