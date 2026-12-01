@@ -77,6 +77,7 @@ export async function published(env) {
 export function serialize(values) { return JSON.stringify(values).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026'); }
 function escapeAttribute(value) { return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'); }
 export async function renderPage(request, env, values, preview = false, postCards = '') {
+  const embedded = preview && new URL(request.url).searchParams.get('studio') === '1';
   const base = new URL('/index.html', request.url);
   const asset = await env.ASSETS.fetch(new Request(base));
   const headers = new Headers(asset.headers);
@@ -104,7 +105,7 @@ export async function renderPage(request, env, values, preview = false, postCard
     .on('#site-content', { element(el) { el.setInnerContent(serialize(values), { html: true }); } })
     .on('head', { element(el) {
       const tags = `<meta property="og:title" content="${escapeAttribute(values['seo.title'])}"><meta property="og:description" content="${escapeAttribute(values['seo.description'])}"><meta property="og:type" content="website">${origin && !preview ? `<link rel="canonical" href="${escapeAttribute(origin + '/')}">` : ''}`;
-      el.append(tags + analyticsMarkup(request, env, preview), { html: true });
+      el.append(tags + analyticsMarkup(request, env, preview) + (embedded ? '<script defer src="/admin/preview-bridge.js"></script>' : ''), { html: true });
     } });
   return rewriter.transform(new Response(asset.body, { status: asset.status, headers }));
 }

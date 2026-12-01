@@ -154,16 +154,16 @@ for (const [name, cards] of Object.entries({ features:featureCards, amenities:am
 for (const [name, rows] of Object.entries(points)) rows.forEach((row,i)=>['title','copy'].forEach((field,j)=>{const value=siteContent[`points.${name}.${i}.${field}`];if(typeof value==='string')row[j]=value;}));
 Object.entries(points).forEach(([id,rows])=>{
  const root=document.getElementById(id);
- rows.forEach(([title,copy])=>{const el=document.createElement('article');el.className='reveal';const h=document.createElement('h4');h.textContent=title;const p=document.createElement('p');p.textContent=copy;el.append(h,p);root.append(el);});
+ rows.forEach(([title,copy],i)=>{const el=document.createElement('article');el.className='reveal';const h=document.createElement('h4');h.textContent=title;h.dataset.cms=`points.${id}.${i}.title`;const p=document.createElement('p');p.textContent=copy;p.dataset.cms=`points.${id}.${i}.copy`;el.append(h,p);root.append(el);});
 });
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function initCarousel(root, cards, name) {
  const track=document.createElement('div');track.className='carousel-track';track.id=`track-${name}`;track.setAttribute('aria-label',name==='features'?'Dấu ấn dự án':name==='amenities'?'Tiện ích':'Thư viện hình ảnh');track.setAttribute('tabindex','0');
  cards.forEach(([title,copy,img],i)=>{
   const card=document.createElement('article');card.className='carousel-card';card.setAttribute('aria-label',`${i+1} / ${cards.length}`);
-  const picture=document.createElement('div');picture.className='carousel-image';const image=document.createElement('img');image.src=asset(img);image.alt=title;image.loading='lazy';picture.append(image);
-  const heading=document.createElement('h4');heading.textContent=title;card.append(picture,heading);
-  if(copy){const p=document.createElement('p');p.textContent=copy;card.append(p);}
+  const picture=document.createElement('div');picture.className='carousel-image';const image=document.createElement('img');image.src=asset(img);image.alt=title;image.loading='lazy';image.dataset.cmsSource=`cards.${name}.${i}.image`;picture.append(image);
+  const heading=document.createElement('h4');heading.textContent=title;heading.dataset.cms=`cards.${name}.${i}.title`;card.append(picture,heading);
+  if(copy){const p=document.createElement('p');p.textContent=copy;p.dataset.cms=`cards.${name}.${i}.copy`;card.append(p);}
   if(name==='amenities'){const a=document.createElement('a');a.href='#Contact-us';a.textContent='TÌM HIỂU THÊM ↗';card.append(a);}
   track.append(card);
  });

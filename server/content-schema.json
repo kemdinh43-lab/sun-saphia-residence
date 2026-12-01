@@ -35,7 +35,7 @@
     "section": "Hero",
     "type": "text",
     "default": "SUN SAPHIA\nRESIDENCE",
-    "maxLength": 4000,
+    "maxLength": 64,
     "sectionId": "0",
     "group": "Tiêu đề & nội dung"
   },
@@ -65,7 +65,7 @@
     "section": "Giới thiệu",
     "type": "textarea",
     "default": "(Sun Saphia Residence)",
-    "maxLength": 4000,
+    "maxLength": 62,
     "sectionId": "1",
     "group": "Tiêu đề & nội dung"
   },
@@ -75,7 +75,7 @@
     "section": "Giới thiệu",
     "type": "text",
     "default": "NƠI DI SẢN CHẠM VÀO NHỊP SỐNG ĐẠI DƯƠNG",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "1",
     "group": "Tiêu đề & nội dung"
   },
@@ -85,7 +85,7 @@
     "section": "Giới thiệu",
     "type": "textarea",
     "default": "Tọa lạc tại giao lộ Nguyễn Đức Thuận – Trường Sa, bên bờ biển Sơn Thủy, Sun Saphia Residence là dấu ấn kiến trúc ven biển lấy cảm hứng từ văn hóa Chăm Pa và vũ điệu Apsara, giữa thiên nhiên và nhịp sống Đà Nẵng.",
-    "maxLength": 4000,
+    "maxLength": 251,
     "sectionId": "1",
     "group": "Tiêu đề & nội dung"
   },
@@ -95,7 +95,7 @@
     "section": "Giới thiệu",
     "type": "textarea",
     "default": "Sun Saphia Residence là dự án căn hộ du lịch – thương mại dịch vụ tại phường Ngũ Hành Sơn, được giới thiệu là dự án căn hộ mặt biển đầu tiên của Sun Group tại Đà Nẵng.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "1",
     "group": "Tiêu đề & nội dung"
   },
@@ -105,7 +105,7 @@
     "section": "Giới thiệu",
     "type": "textarea",
     "default": "Trên khu đất 3.720,1 m², tòa tháp cao khoảng 114 m gồm 30 tầng nổi, 2 tầng hầm và 782 sản phẩm. Trần căn hộ cao 3,5 m; bàn giao dự kiến tháng 11/2028.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "1",
     "group": "Tiêu đề & nội dung"
   },
@@ -135,7 +135,7 @@
     "section": "Kiến trúc",
     "type": "textarea",
     "default": "(Ý tưởng kiến trúc)",
-    "maxLength": 4000,
+    "maxLength": 60,
     "sectionId": "3",
     "group": "Tiêu đề & nội dung"
   },
@@ -145,7 +145,7 @@
     "section": "Kiến trúc",
     "type": "textarea",
     "default": "Vũ điệu di sản giữa chân trời đại dương",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "3",
     "group": "Tiêu đề & nội dung"
   },
@@ -155,7 +155,7 @@
     "section": "Kiến trúc",
     "type": "textarea",
     "default": "Kiến trúc lấy cảm hứng từ văn hóa Chăm Pa và hình tượng vũ nữ Apsara. Những đường cong mềm mại gợi chuyển động của vũ điệu truyền thống, trong khi hệ cửa kính rộng và trần cao 3,5 m đón ánh sáng và mở ra tầm nhìn biển, công viên hoặc thành phố tùy vị trí căn hộ.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "3",
     "group": "Tiêu đề & nội dung"
   },
@@ -225,7 +225,7 @@
     "section": "Dấu ấn dự án",
     "type": "text",
     "default": "NHỮNG DẤU ẤN TẠO NÊN SỰ KHÁC BIỆT",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "4",
     "group": "Tiêu đề & nội dung"
   },
@@ -235,7 +235,7 @@
     "section": "Dấu ấn dự án",
     "type": "textarea",
     "default": "Một biểu tượng kiến trúc mới bên bờ biển Đà Nẵng.",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "4",
     "group": "Tiêu đề & nội dung"
   },
@@ -245,7 +245,7 @@
     "section": "Dấu ấn dự án",
     "type": "textarea",
     "default": "Sun Saphia Residence kết hợp vị trí ven biển, kiến trúc Apsara và các lựa chọn căn hộ đa dạng với không gian chăm sóc sức khỏe.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "4",
     "group": "Tiêu đề & nội dung"
   },
@@ -255,7 +255,7 @@
     "section": "Phim dự án",
     "type": "text",
     "default": "CẢM NHẬN VẺ ĐẸP TỪ TỪNG ĐƯỜNG NÉT",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "5",
     "group": "Tiêu đề & nội dung"
   },
@@ -285,7 +285,7 @@
     "section": "Vị trí",
     "type": "textarea",
     "default": "(Vị trí ven biển)",
-    "maxLength": 4000,
+    "maxLength": 60,
     "sectionId": "6",
     "group": "Tiêu đề & nội dung"
   },
@@ -295,7 +295,7 @@
     "section": "Vị trí",
     "type": "text",
     "default": "ĐIỂM GIAO HÒA GIỮA BIỂN, THIÊN NHIÊN VÀ THÀNH PHỐ",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "6",
     "group": "Tiêu đề & nội dung"
   },
@@ -305,7 +305,7 @@
     "section": "Vị trí",
     "type": "textarea",
     "default": "Sun Saphia Residence tọa lạc tại giao lộ Nguyễn Đức Thuận – Trường Sa, phường Ngũ Hành Sơn, Đà Nẵng, trên trục giao thông ven biển phía nam thành phố.",
-    "maxLength": 4000,
+    "maxLength": 190,
     "sectionId": "6",
     "group": "Tiêu đề & nội dung"
   },
@@ -315,7 +315,7 @@
     "section": "Vị trí",
     "type": "text",
     "default": "CÔNG VIÊN VÀ BIỂN",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "6",
     "group": "Tiêu đề & nội dung"
   },
@@ -325,7 +325,7 @@
     "section": "Vị trí",
     "type": "textarea",
     "default": "Phía trước dự án là công viên công cộng với hồ nước, đường đi bộ, sân tennis, thảm cỏ và hàng cọ. Người lưu trú có thể đi bộ qua công viên để tiếp cận bãi tắm Sơn Thủy.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "6",
     "group": "Tiêu đề & nội dung"
   },
@@ -335,7 +335,7 @@
     "section": "Vị trí",
     "type": "text",
     "default": "KẾT NỐI ĐÀ NẴNG",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "6",
     "group": "Tiêu đề & nội dung"
   },
@@ -345,7 +345,7 @@
     "section": "Vị trí",
     "type": "textarea",
     "default": "Khu vực xung quanh tập trung các khu nghỉ dưỡng, khách sạn, nhà hàng và dịch vụ du lịch. Trục ven biển kết nối dự án với trung tâm Đà Nẵng, sân bay quốc tế và các điểm tham quan.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "6",
     "group": "Tiêu đề & nội dung"
   },
@@ -375,7 +375,7 @@
     "section": "Phong cách sống",
     "type": "text",
     "default": "NHỊP SỐNG\nBÊN ĐẠI DƯƠNG",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "7",
     "group": "Tiêu đề & nội dung"
   },
@@ -425,7 +425,7 @@
     "section": "Giá trị sở hữu",
     "type": "textarea",
     "default": "(Giá trị sở hữu)",
-    "maxLength": 4000,
+    "maxLength": 60,
     "sectionId": "9",
     "group": "Tiêu đề & nội dung"
   },
@@ -435,7 +435,7 @@
     "section": "Giá trị sở hữu",
     "type": "text",
     "default": "GIÁ TRỊ SỞ HỮU TỪ VỊ TRÍ VEN BIỂN ĐÀ NẴNG",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "9",
     "group": "Tiêu đề & nội dung"
   },
@@ -445,7 +445,7 @@
     "section": "Giá trị sở hữu",
     "type": "textarea",
     "default": "Sun Saphia Residence là sản phẩm căn hộ du lịch – thương mại dịch vụ gần biển, với thiết kế đa dạng và khả năng tiếp cận dịch vụ du lịch Ngũ Hành Sơn.",
-    "maxLength": 4000,
+    "maxLength": 190,
     "sectionId": "9",
     "group": "Tiêu đề & nội dung"
   },
@@ -455,7 +455,7 @@
     "section": "Giá trị sở hữu",
     "type": "textarea",
     "default": "Theo bảng giá công bố ngày 28/10/2026, giá theo phương án có vay, chưa gồm VAT và kinh phí bảo trì, chưa trừ chiết khấu. Giá và chính sách cần cập nhật trước giao dịch.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "9",
     "group": "Tiêu đề & nội dung"
   },
@@ -465,7 +465,7 @@
     "section": "Giá trị sở hữu",
     "type": "text",
     "default": "CĂN HỘ STUDIO",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "9",
     "group": "Tiêu đề & nội dung"
   },
@@ -475,7 +475,7 @@
     "section": "Giá trị sở hữu",
     "type": "textarea",
     "default": "Studio 30 m² tầng 15: SP1524 hướng thành phố 2,13 tỷ đồng; SP1509 cánh bên 2,37 tỷ đồng; SP1515 hướng biển 2,85 tỷ đồng.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "9",
     "group": "Tiêu đề & nội dung"
   },
@@ -485,7 +485,7 @@
     "section": "Giá trị sở hữu",
     "type": "text",
     "default": "CĂN HỘ 1BR+ VÀ 2BR",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "9",
     "group": "Tiêu đề & nội dung"
   },
@@ -495,7 +495,7 @@
     "section": "Giá trị sở hữu",
     "type": "textarea",
     "default": "1BR+ diện tích 50–51 m² khoảng 4,5 tỷ đồng; 2BR diện tích 60–70 m² khoảng 6 tỷ đồng.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "9",
     "group": "Tiêu đề & nội dung"
   },
@@ -505,7 +505,7 @@
     "section": "Giá trị sở hữu",
     "type": "text",
     "default": "CHÍNH SÁCH TÀI CHÍNH",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "9",
     "group": "Tiêu đề & nội dung"
   },
@@ -515,7 +515,7 @@
     "section": "Giá trị sở hữu",
     "type": "textarea",
     "default": "Hỗ trợ lãi suất 24 tháng theo điều kiện chương trình. Vietcombank và BIDV hỗ trợ vay tối đa 70%, tùy phê duyệt. Chiết khấu đặt chỗ sớm tùy từng thời điểm.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "9",
     "group": "Tiêu đề & nội dung"
   },
@@ -525,7 +525,7 @@
     "section": "Giá trị sở hữu",
     "type": "text",
     "default": "THÔNG TIN BÀN GIAO",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "9",
     "group": "Tiêu đề & nội dung"
   },
@@ -535,7 +535,7 @@
     "section": "Giá trị sở hữu",
     "type": "textarea",
     "default": "Dự kiến bàn giao tháng 11/2028, hoàn thiện cơ bản. Giá và chính sách cần được cập nhật trước giao dịch.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "9",
     "group": "Tiêu đề & nội dung"
   },
@@ -565,7 +565,7 @@
     "section": "Tiện ích tổng quan",
     "type": "textarea",
     "default": "(Tiện ích và sức khỏe)",
-    "maxLength": 4000,
+    "maxLength": 62,
     "sectionId": "10",
     "group": "Tiêu đề & nội dung"
   },
@@ -575,7 +575,7 @@
     "section": "Tiện ích tổng quan",
     "type": "text",
     "default": "KHÔNG GIAN DÀNH CHO SỰ CÂN BẰNG MỖI NGÀY",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "10",
     "group": "Tiêu đề & nội dung"
   },
@@ -585,7 +585,7 @@
     "section": "Tiện ích tổng quan",
     "type": "text",
     "default": "CHĂM SÓC SỨC KHỎE",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "10",
     "group": "Tiêu đề & nội dung"
   },
@@ -595,7 +595,7 @@
     "section": "Tiện ích tổng quan",
     "type": "textarea",
     "default": "Hệ tiện ích hướng đến trải nghiệm nghỉ dưỡng và chăm sóc sức khỏe với bể bơi, phòng gym, yoga và pilates.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "10",
     "group": "Tiêu đề & nội dung"
   },
@@ -605,7 +605,7 @@
     "section": "Tiện ích tổng quan",
     "type": "text",
     "default": "CẢNH QUAN VEN BIỂN",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "10",
     "group": "Tiêu đề & nội dung"
   },
@@ -615,7 +615,7 @@
     "section": "Tiện ích tổng quan",
     "type": "textarea",
     "default": "Công viên công cộng phía trước và bãi tắm Sơn Thủy gần dự án mang đến không gian ngoài trời để thư giãn và vận động.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "10",
     "group": "Tiêu đề & nội dung"
   },
@@ -625,7 +625,7 @@
     "section": "Không gian thư giãn",
     "type": "text",
     "default": "CÂN BẰNG\nMỖI NGÀY",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "11",
     "group": "Tiêu đề & nội dung"
   },
@@ -675,7 +675,7 @@
     "section": "Bộ sưu tập tiện ích",
     "type": "textarea",
     "default": "(Tiện ích và sức khỏe)",
-    "maxLength": 4000,
+    "maxLength": 62,
     "sectionId": "12",
     "group": "Tiêu đề & nội dung"
   },
@@ -685,7 +685,7 @@
     "section": "Bộ sưu tập tiện ích",
     "type": "text",
     "default": "KHÔNG GIAN DÀNH CHO SỰ CÂN BẰNG MỖI NGÀY",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "12",
     "group": "Tiêu đề & nội dung"
   },
@@ -695,7 +695,7 @@
     "section": "Bộ sưu tập tiện ích",
     "type": "textarea",
     "default": "Hệ tiện ích Sun Saphia Residence hướng đến trải nghiệm nghỉ dưỡng và chăm sóc sức khỏe, kết hợp không gian tiện nghi bên trong với cảnh quan tự nhiên gần dự án.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "12",
     "group": "Tiêu đề & nội dung"
   },
@@ -705,7 +705,7 @@
     "section": "Bộ sưu tập tiện ích",
     "type": "textarea",
     "default": "Công viên và bãi biển là không gian công cộng gần dự án, không phải tiện ích thuộc sở hữu riêng của tòa nhà.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "12",
     "group": "Tiêu đề & nội dung"
   },
@@ -715,7 +715,7 @@
     "section": "Tiến độ",
     "type": "text",
     "default": "TỪNG BƯỚC KIẾN TẠO DẤU ẤN VEN BIỂN",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "13",
     "group": "Tiêu đề & nội dung"
   },
@@ -725,7 +725,7 @@
     "section": "Tiến độ",
     "type": "textarea",
     "default": "Sun Saphia Residence được triển khai trên khu đất 3.720,1 m² với một tòa tháp cao khoảng 114 m, gồm 30 tầng nổi và 2 tầng hầm.",
-    "maxLength": 4000,
+    "maxLength": 166,
     "sectionId": "13",
     "group": "Tiêu đề & nội dung"
   },
@@ -735,7 +735,7 @@
     "section": "Tiến độ",
     "type": "textarea",
     "default": "Công trình cấp I có niên hạn thiết kế 100 năm. Tài liệu tiến độ ghi nhận giai đoạn thi công nền móng và đóng cọc thử tải. Dự kiến bàn giao tháng 11/2028 theo tiêu chuẩn hoàn thiện cơ bản.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "13",
     "group": "Tiêu đề & nội dung"
   },
@@ -745,7 +745,7 @@
     "section": "Tiến độ",
     "type": "textarea",
     "default": "Những không gian và trải nghiệm:",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "13",
     "group": "Tiêu đề & nội dung"
   },
@@ -755,7 +755,7 @@
     "section": "Thông tin dự án",
     "type": "textarea",
     "default": "(Thông tin dự án)",
-    "maxLength": 4000,
+    "maxLength": 60,
     "sectionId": "14",
     "group": "Tiêu đề & nội dung"
   },
@@ -765,7 +765,7 @@
     "section": "Thông tin dự án",
     "type": "text",
     "default": "DẤU ẤN KIẾN TRÚC –\nNỀN TẢNG PHÁT TRIỂN",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "14",
     "group": "Tiêu đề & nội dung"
   },
@@ -775,7 +775,7 @@
     "section": "Thông tin dự án",
     "type": "textarea",
     "default": "Sun Saphia Residence được giới thiệu là dự án căn hộ mặt biển đầu tiên của Sun Group tại Đà Nẵng, với kiến trúc lấy cảm hứng từ văn hóa Chăm Pa và hình tượng Apsara.",
-    "maxLength": 4000,
+    "maxLength": 205,
     "sectionId": "14",
     "group": "Tiêu đề & nội dung"
   },
@@ -785,7 +785,7 @@
     "section": "Thông tin dự án",
     "type": "textarea",
     "default": "Tên pháp lý: Khu căn hộ du lịch, thương mại dịch vụ Hải Minh. Địa chỉ: Nguyễn Đức Thuận – Trường Sa, Ngũ Hành Sơn, Đà Nẵng. Diện tích đất 3.720,1 m²; 30 tầng nổi, 2 tầng hầm; 782 sản phẩm. Công trình cấp I, niên hạn thiết kế 100 năm. Thời hạn sử dụng đất 50 năm, từ 17/09/2026 đến 16/09/2076. Dự kiến bàn giao tháng 11/2028. Đây là căn hộ du lịch – thương mại dịch vụ, không phải căn hộ chung cư nhà ở có chế độ sử dụng đất ở lâu dài. Thông tin pháp nhân chủ đầu tư và hồ sơ pháp lý đầy đủ cần được đối chiếu với tài liệu chính thức.",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "14",
     "group": "Tiêu đề & nội dung"
   },
@@ -855,7 +855,7 @@
     "section": "Liên hệ",
     "type": "text",
     "default": "KHÁM PHÁ KHÔNG GIAN DÀNH RIÊNG CHO BẠN",
-    "maxLength": 4000,
+    "maxLength": 120,
     "sectionId": "15",
     "group": "Tiêu đề & nội dung"
   },
@@ -865,7 +865,7 @@
     "section": "Liên hệ",
     "type": "textarea",
     "default": "Đăng ký nhận thông tin căn hộ, mặt bằng, bảng giá và chính sách tài chính cập nhật.",
-    "maxLength": 4000,
+    "maxLength": 123,
     "sectionId": "15",
     "group": "Tiêu đề & nội dung"
   },
@@ -875,7 +875,7 @@
     "section": "Liên hệ",
     "type": "textarea",
     "default": "Đăng ký để tìm hiểu thông tin dự án",
-    "maxLength": 4000,
+    "maxLength": 600,
     "sectionId": "15",
     "group": "Tiêu đề & nội dung"
   },

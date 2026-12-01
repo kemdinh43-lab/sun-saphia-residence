@@ -16,7 +16,7 @@ test('Worker: authentication, private drafts, preview, atomic publication, media
     vars:{ADMIN_EMAIL:email,ADMIN_PASSWORD_HASH:await passwordHash(password),SITE_ORIGIN:''}
   };
   const configFile=path.join(folder,'wrangler.json');await fs.writeFile(configFile,JSON.stringify(config));
-  const wrangler=path.resolve('node_modules/wrangler/bin/wrangler.js'), persistence=path.join(folder,'state-'+crypto.randomUUID());
+  const wrangler=process.env.WRANGLER_CLI || path.resolve('node_modules/wrangler/bin/wrangler.js'), persistence=path.join(folder,'state-'+crypto.randomUUID());
   execFileSync(process.execPath,[wrangler,'d1','migrations','apply','sun-saphia-test','--local','--config',configFile,'--persist-to',persistence],{stdio:'pipe',env:{...process.env,WRANGLER_SEND_METRICS:'false'}});
   let logs=''; const child=spawn(process.execPath,[wrangler,'dev','--config',configFile,'--ip','127.0.0.1','--port','8790','--persist-to',persistence],{stdio:['ignore','pipe','pipe'],env:{...process.env,WRANGLER_SEND_METRICS:'false'}});
   child.stdout.on('data',data=>{logs+=data});child.stderr.on('data',data=>{logs+=data});
@@ -40,6 +40,9 @@ test('Worker: authentication, private drafts, preview, atomic publication, media
     const save=await request('/api/admin/draft','PUT',{values:changed,version:content.version});assert.equal(save.status,200);const saved=await save.json();
     assert(!(await (await request('/')).text()).includes(marker),'Draft must never leak into public HTML');
     const preview=await request('/preview');assert.equal(preview.status,200);assert(preview.headers.get('x-robots-tag').includes('noindex'));assert(preview.headers.get('cache-control').includes('no-store'));assert((await preview.text()).includes(marker));
+    assert.equal((await request('/preview?studio=1')).status,200);
+    const embedded=await(await request('/preview?studio=1')).text();assert(embedded.includes('/admin/preview-bridge.js'));
+    assert(!(await(await request('/')).text()).includes('/admin/preview-bridge.js'));
     const phonePreview=await (await request('/preview')).text();assert(phonePreview.includes('href="tel:+84901234567"'));assert(phonePreview.includes('href="https://zalo.me/0901234567"'));
     assert.equal((await request('/api/admin/draft','PUT',{values:original,version:content.version})).status,409,'Stale editor cannot overwrite a newer draft');
     assert.equal((await request('/api/admin/publish','POST',{draftId:saved.draftId,version:content.version})).status,409,'Stale version cannot publish');

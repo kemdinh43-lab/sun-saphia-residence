@@ -8,9 +8,9 @@ function dirty() { return JSON.stringify(values) !== saved; }
 function controls() {
   if (!model) return;
   $('#save').disabled = busy || !dirty();
-  $('#publish').disabled = busy || dirty() || model.draftId === model.publishedId;
+  $('#publish').disabled = busy || dirty() || imageProblems.size > 0 || model.draftId === model.publishedId;
   $('#preview').disabled = busy || dirty();
-  $('#save-state').textContent = busy ? 'Đang xử lý…' : dirty() ? 'Có thay đổi chưa lưu. Lưu nháp trước khi xem trước.' : 'Đã lưu · Bản nháp riêng với website công khai';
+  $('#save-state').textContent = busy ? 'Đang xử lý…' : dirty() ? 'Có thay đổi chưa lưu · Preview bên cạnh đã cập nhật.' : 'Đã lưu · Bản nháp riêng với website công khai';
   $('#draft-badge').textContent = dirty() ? 'Chưa lưu' : model.draftId === model.publishedId ? 'Đã xuất bản' : 'Bản nháp';
   $('#content-form').querySelectorAll('input,textarea,button').forEach(input => { input.disabled = busy; });
   $('#section-preview').setAttribute('aria-disabled',String(dirty()));
@@ -51,7 +51,7 @@ function renderSectionMap() {
     button.addEventListener('click',()=>chooseSection(section.id));list.append(button);
   }
 }
-function updateField(key, value) { values[key] = value; controls(); }
+function updateField(key, value) { values[key] = value; previewKey=key; clearTimeout(previewTimer); previewTimer=setTimeout(()=>syncLivePreview(),80); controls(); }
 function renderFields() {
   const form = $('#content-form'); form.replaceChildren();
   const search = $('#field-search').value.trim().toLocaleLowerCase('vi');
@@ -62,35 +62,50 @@ function renderFields() {
   $('#section-preview').hidden=!section.anchor||section.id==='apartments';$('#section-preview').href='/preview#'+(section.anchor||'');
   const fields = model.schema.filter(field => search ? `${field.section} ${field.label} ${values[field.key]}`.toLocaleLowerCase('vi').includes(search) : field.sectionId === selectedSection);
   if (!fields.length) { form.append(el('p', 'Không tìm thấy trường phù hợp.', 'empty-state')); return; }
-  const groups=new Map();
+  const groups=new Map(), imageAdvanced=new Map();
   fields.forEach((field, index) => {
     const groupName=search?`${model.sections.find(s=>s.id===field.sectionId)?.title} · ${field.group}`:field.group;
-    if(!groups.has(groupName)){const group=el('fieldset',undefined,'field-group');group.append(el('legend',groupName));groups.set(groupName,group);form.append(group);}
-    const wrapper = el('div', undefined, 'field');
-    const label = el('label', field.label); const input = document.createElement(field.type === 'textarea' || values[field.key].includes('\n') ? 'textarea' : 'input');
-    if (input.tagName === 'INPUT') input.type = 'text';
+    if(!groups.has(groupName)){
+      const accordion=el('details',undefined,'editor-group');
+      const siblings=fields.filter(item=>item.group===field.group);
+      const titleField=siblings.find(item=>item.key.endsWith('.title'));
+      const title=titleField?values[titleField.key]:field.group.replace('Tiêu đề & nội dung','Nội dung chính').replace('Hình ảnh','Ảnh');
+      accordion.append(el('summary',search?groupName:title));
+      const group=el('fieldset',undefined,'field-group');group.append(el('legend',groupName));accordion.append(group);
+      accordion.open=search!==''||groups.size===0||siblings.some(item=>item.key===previewKey);
+      groups.set(groupName,group);form.append(accordion);
+    }
+    const wrapper = el('div', undefined, 'field'); wrapper.dataset.fieldKey=field.key;
+    const label = el('label', field.type==='image'?'Đường dẫn ảnh (nâng cao)':field.key.endsWith('.alt')?'Mô tả ảnh (không bắt buộc)':field.label); const input = document.createElement(field.type === 'textarea' || values[field.key].includes('\n') ? 'textarea' : 'input');
+    if (input.tagName === 'INPUT') input.type = field.key==='advisor.email'?'email':field.key==='advisor.phone'?'tel':'text';
     input.value = values[field.key]; input.maxLength = field.maxLength; input.name = field.key; input.id = `cms-field-${index}`;
     input.addEventListener('input', () => updateField(field.key, input.value));
+    input.addEventListener('focus',()=>{previewKey=field.key;syncLivePreview(true);});
     label.append(input); wrapper.append(label);
     if (field.type === 'image') {
       const row = el('div', undefined, 'image-field-row'); const image = el('img'); image.src = new URL(input.value, location.origin + '/').href; image.alt = 'Ảnh đang chọn'; image.loading = 'lazy';
-      const actions = el('div'); actions.append(el('p', 'Chọn ảnh đã tải lên hoặc nhập đường dẫn HTTPS.', 'muted'));
-      const buttons = el('div', undefined, 'image-actions'); const choose = el('button', 'Chọn từ thư viện'); choose.type = 'button';
+      const actions = el('div');
+      const buttons = el('div', undefined, 'image-actions'); const choose = el('button', 'Đổi ảnh'); choose.type = 'button';
       choose.addEventListener('click', () => openPicker(field.key));
-      const upload = el('label', 'Tải ảnh mới', 'button upload-button'); const file = el('input'); file.type = 'file'; file.accept = 'image/png,image/jpeg,image/webp';
+      const upload = el('label', 'Tải ảnh lên', 'button upload-button'); const file = el('input'); file.type = 'file'; file.accept = 'image/png,image/jpeg,image/webp';
       file.addEventListener('change', () => { if (file.files[0]) task(async () => { const uploaded = await uploadImage(file.files[0]); updateField(field.key, uploaded.url); renderFields(); message('Đã tải ảnh. Lưu nháp để giữ lựa chọn.'); }); });
       upload.append(file); upload.hidden=model.mediaEnabled===false; buttons.append(choose, upload); actions.append(buttons); row.append(image, actions); wrapper.append(row);
-      input.addEventListener('change', () => { image.src = new URL(input.value, location.origin + '/').href; });
+      const advanced=el('details',undefined,'image-advanced');advanced.append(el('summary','Mô tả và đường dẫn ảnh'));advanced.append(label);wrapper.append(advanced);imageAdvanced.set(field.key,advanced);
+      const check=el('small','Đang kiểm tra ảnh…','image-check');wrapper.append(check);checkImage(field.key,input.value,check);
+      input.addEventListener('input', () => { image.src = new URL(input.value,location.origin+'/').href; imageProblems.set(field.key,'Đang kiểm tra ảnh');checkImage(field.key,input.value,check); });
     }
-    const meta = el('small', search ? field.section : field.type === 'youtube' ? 'Dùng link youtube.com/watch hoặc youtu.be.' : `Tối đa ${field.maxLength.toLocaleString('vi')} ký tự.`, 'field-meta'); wrapper.append(meta);
-    groups.get(groupName).append(wrapper);
+    const meta = el('small', search ? field.section : field.type === 'youtube' ? 'Dùng link youtube.com/watch hoặc youtu.be.' : `Tối đa ${field.maxLength.toLocaleString('vi')} ký tự.`, 'field-meta'); if(field.type!=='image')wrapper.append(meta);
+    if(['text','textarea'].includes(field.type)){const count=()=>{meta.textContent=`${input.value.length} / ${field.maxLength} ký tự`;meta.classList.toggle('near-limit',input.value.length>=field.maxLength*.9);meta.classList.toggle('invalid',input.value.length>field.maxLength);};input.addEventListener('input',count);count();}
+    const advanced=field.key.endsWith('.alt')?imageAdvanced.get(field.key.replace(/\.alt$/,'.src')):null;
+    (advanced||groups.get(groupName)).append(wrapper);
   });
   if(selectedSection==='news'&&!search){const button=el('button','Soạn và quản lý bài viết','primary');button.type='button';button.addEventListener('click',()=>switchTab('posts'));form.append(button);}
-  controls();
+  controls(); syncLivePreview();
 }
 async function loadModel() {
   model = await api('content'); values = { ...model.values }; saved = JSON.stringify(values);
-  $('#admin-email').textContent = model.email; sections(); renderFields(); controls();
+  $('#admin-email').textContent = model.email; imageProblems.clear();sections(); renderFields(); controls();
+  if($('#live-frame').getAttribute('src')==='about:blank')$('#live-frame').src='/preview?studio=1';else syncLivePreview();
 }
 async function openStudio() {
   await loadModel(); $('#login-view').hidden = true; $('#studio-view').hidden = false;
@@ -108,6 +123,9 @@ async function save() {
 async function uploadImage(file) {
   if(model?.mediaEnabled===false)throw new Error('Tải ảnh mới đang tạm tắt. Hãy dùng đường dẫn ảnh hiện có; kho ảnh sẽ được bật sau.');
   if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 8*1024*1024) throw new Error('Chọn PNG, JPEG hoặc WebP tối đa 8 MB.');
+  const bitmap=await createImageBitmap(file).catch(()=>{throw new Error('Không đọc được ảnh. Hãy xuất lại PNG, JPEG hoặc WebP.');});
+  const width=bitmap.width,height=bitmap.height;bitmap.close();
+  if(width>8192||height>8192||width*height>32000000||Math.min(width,height)<320)throw new Error('Ảnh cần cạnh ngắn từ 320 px, mỗi cạnh tối đa 8192 px và tối đa 32 megapixel.');
   message('Đang tải ảnh lên thư viện…');
   return api('media', { method: 'POST', body: file, headers: { 'content-type': file.type, 'x-file-name': encodeURIComponent(file.name) } });
 }
@@ -118,12 +136,13 @@ function mediaCard(item, choose) {
     if (choose) { $('#media-picker').close(); if(pickerCallback){const callback=pickerCallback;pickerCallback=null;callback(item.url);}else{updateField(pickerKey, item.url);renderFields();message('Đã chọn ảnh cho bản nháp. Hãy lưu để giữ thay đổi.');} }
     else { try { await navigator.clipboard.writeText(item.url); message('Đã sao chép đường dẫn ảnh.'); } catch { message('Đường dẫn ảnh: ' + item.url); } }
   });
-  card.append(image, el('p', item.original_name), el('small', `${Math.ceil(item.size/1024)} KB · ${date(item.created_at)}`), button); return card;
+  card.append(image, el('p', item.original_name), el('small', [item.in_use?'Đang dùng trên website':item.source==='website'?'Ảnh có sẵn':'Ảnh tải lên',item.size?`${Math.ceil(item.size/1024)} KB`:''].filter(Boolean).join(' · ')), button); return card;
 }
 async function renderMedia(container, choose = false) {
   const data = await api('media'); container.replaceChildren();
   if (!data.media.length) container.append(el('p', model?.mediaEnabled===false?'Kho ảnh chưa được kích hoạt. Bạn vẫn có thể dùng đường dẫn ảnh hiện có trong nội dung và bài viết.':'Chưa có ảnh tải lên. Bạn có thể tải ảnh mới từ trường ảnh trong phần Nội dung.', 'empty-state'));
-  data.media.forEach(item => container.append(mediaCard(item, choose)));
+  const filter=el('input');filter.type='search';filter.placeholder='Tìm ảnh theo tên…';filter.setAttribute('aria-label','Tìm ảnh trong thư viện');const toolbar=el('div',undefined,'library-filter');const total=el('small',`${data.media.length} ảnh`);toolbar.append(filter,total);container.append(toolbar);const grid=el('div',undefined,'library-results');container.append(grid);
+  const draw=()=>{const query=filter.value.toLocaleLowerCase('vi');const items=data.media.filter(item=>item.original_name.toLocaleLowerCase('vi').includes(query));grid.replaceChildren(...items.map(item=>mediaCard(item,choose)));total.textContent=`${items.length} ảnh`;if(!items.length)grid.append(el('p','Không tìm thấy ảnh phù hợp.','empty-state'));};filter.addEventListener('input',draw);draw();
 }
 async function openPicker(key) {
   pickerCallback=null;
@@ -157,7 +176,7 @@ async function switchTab(name) {
   tab=name; $('#page-title').textContent=tabNames[name]; $('#page-eyebrow').textContent=name==='content'?'BIÊN TẬP NỘI DUNG':'QUẢN LÝ WEBSITE';
   document.querySelectorAll('[data-tab]').forEach(button=>{button.classList.toggle('active',button.dataset.tab===name);button.setAttribute('aria-current',button.dataset.tab===name?'page':'false');});
   for(const key of Object.keys(tabNames)) $('#'+key+'-panel').hidden=key!==name;
-  if(name==='content')message('Chọn section theo đúng thứ tự trên landing page, chỉnh nội dung rồi lưu nháp để xem trước.');
+  if(name==='content'){message('Chỉnh trường bên trái hoặc bấm chữ, ảnh trong preview. Lưu nháp rồi xuất bản khi hoàn tất.');requestAnimationFrame(sizeLivePreview);}
   if(name==='posts')message('Bài viết có bản nháp và đường dẫn riêng. Chỉ bài đã xuất bản mới xuất hiện trong mục tin tức.');
   $('#draft-badge').hidden=name!=='content';
   try { if(name==='posts'){if(!window.SaphiaPosts){$('#post-new').disabled=true;await import('/admin/posts-editor.js?v=3');}await window.SaphiaPosts.mount();}if(name==='media')await renderMedia($('#media-grid'));if(name==='history')await renderHistory();if(name==='leads')await renderLeads(); }catch(error){message(error.message,true);}
@@ -178,7 +197,59 @@ document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener(
 $('#media-upload').addEventListener('change',event=>{const file=event.target.files[0];if(file)task(async()=>{await uploadImage(file);event.target.value='';await renderMedia($('#media-grid'));message('Đã tải ảnh lên thư viện. Bạn có thể chọn ảnh trong phần Nội dung.');});});
 $('#close-picker').addEventListener('click',()=>$('#media-picker').close());
 $('#section-preview').addEventListener('click',event=>{if(dirty()){event.preventDefault();message('Hãy lưu nháp trước khi xem section vừa sửa.',true);}});
-$('#section-map').open=!matchMedia('(max-width:900px)').matches;
+$('#section-map').open=false;
 window.SaphiaStudio={api,el,message,uploadImage,date,chooseMedia:async callback=>{pickerCallback=callback;await renderMedia($('#picker-grid'),true);$('#media-picker').showModal();}};
 window.addEventListener('beforeunload',event=>{if(dirty()||window.SaphiaPosts?.isDirty()){event.preventDefault();event.returnValue='';}});
 api('session').then(openStudio).catch(error=>{if(!error.message.includes('đăng nhập'))$('#login-status').textContent=error.message;});
+
+// Live preview never writes to the published revision.
+let previewReady = false, previewDevice = 'desktop', previewKey = null, previewTimer;
+const imageProblems = new Map(), imageChecks = new Map();
+function syncLivePreview(focus = false) {
+  if (!previewReady || !model) return;
+  const section = model.sections.find(section => section.id === selectedSection);
+  $('#live-frame').contentWindow.postMessage({type:'saphia:render', values, anchor:section?.anchor, sectionId:selectedSection, key:previewKey, focus},location.origin);
+}
+function sizeLivePreview() {
+  const stage=$('.preview-stage'), frame=$('#live-frame');
+  if (!stage || !stage.clientWidth) return;
+  const width=previewDevice==='mobile'?390:1440, height=previewDevice==='mobile'?844:900, scale=Math.min(1,stage.clientWidth/width,Math.max(260,innerHeight-240)/height);stage.style.height=Math.round(height*scale)+'px';
+  frame.style.width=width+'px';frame.style.height=height+'px';frame.style.transform=`scale(${scale})`;frame.style.left=Math.max(0,(stage.clientWidth-width*scale)/2)+'px';
+}
+async function checkImage(key, url, node) {
+  const token={}; imageChecks.set(key,token);if(model.values[key]!==url)imageProblems.set(key,'Đang kiểm tra ảnh');
+  const field=model.schema.find(field=>field.key===key);
+  const image=new Image();
+  const result=await new Promise(resolve=>{
+    const timeout=setTimeout(()=>resolve({error:'Không đọc được ảnh. Kiểm tra đường dẫn hoặc chọn ảnh từ thư viện.'}),12000);
+    image.onload=()=>{clearTimeout(timeout);resolve({width:image.naturalWidth,height:image.naturalHeight});};
+    image.onerror=()=>{clearTimeout(timeout);resolve({error:'Ảnh không tải được. Vui lòng chọn ảnh khác.'});};
+    image.src=new URL(url,location.origin+'/').href;
+  });
+  if(imageChecks.get(key)!==token || values[key]!==url)return;
+  const original=model.values[key]===url;
+  let error=result.error;
+  if(!error && (result.width>8192||result.height>8192||result.width*result.height>32000000))error='Ảnh quá lớn. Dùng ảnh tối đa 8192 px mỗi cạnh và 32 megapixel.';
+  if(!error && Math.min(result.width,result.height)<320)error='Ảnh quá nhỏ. Cạnh ngắn cần ít nhất 320 px; nên dùng ảnh từ 1200 px.';
+  // Existing artwork stays valid; only replacements are blocked by the new safeguards.
+  if(error&&!original)imageProblems.set(key,error);else imageProblems.delete(key);
+  if(node?.isConnected){node.textContent=error||( `${result.width} × ${result.height} px · Ảnh được cắt vừa khung, không kéo méo.` + (result.width<1200?' Nên dùng ảnh lớn hơn để nét trên desktop.':''));node.classList.toggle('invalid',Boolean(error&&!original));}
+  controls();
+}
+window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.source!==$('#live-frame').contentWindow)return;
+  if(event.data?.type==='saphia:ready'){previewReady=true;syncLivePreview();sizeLivePreview();}
+  if(event.data?.type==='saphia:rendered')$('#live-preview-status').textContent='Đang xem nội dung hiện tại · Chưa lưu tự động';
+  if(event.data?.type==='saphia:select'){
+    const field=model?.schema.find(field=>field.key===event.data.key);if(!field)return;
+    previewKey=field.key;if(selectedSection!==field.sectionId||$('#field-search').value)chooseSection(field.sectionId);
+    document.querySelectorAll('.field.editor-selected').forEach(node=>node.classList.remove('editor-selected'));
+    const input=[...$('#content-form').querySelectorAll('[name]')].find(input=>input.name===field.key);
+    if(input){let ancestor=input.parentElement;while(ancestor){if(ancestor.tagName==='DETAILS')ancestor.open=true;ancestor=ancestor.parentElement;}input.closest('.field').classList.add('editor-selected');input.focus({preventScroll:true});input.scrollIntoView({block:'center',behavior:'smooth'});}
+    if(matchMedia('(max-width:900px)').matches)setEditorView('fields');
+  }
+});
+function setEditorView(view){$('#content-panel').dataset.editorView=view;document.querySelectorAll('[data-editor-view]').forEach(button=>{if(button.tagName==='BUTTON')button.setAttribute('aria-pressed',String(button.dataset.editorView===view));});requestAnimationFrame(sizeLivePreview);}
+document.querySelectorAll('[data-preview-device]').forEach(button=>button.addEventListener('click',()=>{previewDevice=button.dataset.previewDevice;document.querySelectorAll('[data-preview-device]').forEach(node=>node.setAttribute('aria-pressed',String(node===button)));sizeLivePreview();}));
+document.querySelectorAll('button[data-editor-view]').forEach(button=>button.addEventListener('click',()=>setEditorView(button.dataset.editorView)));
+new ResizeObserver(sizeLivePreview).observe($('.preview-stage'));

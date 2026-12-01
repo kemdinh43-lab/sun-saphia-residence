@@ -26,3 +26,7 @@ test('Password hashes are salted and verify deterministically with the same salt
   assert(equal(a,await passwordHash('integration-test-password',a.split('$')[2])));
   assert(!equal(a,await passwordHash('incorrect-password',a.split('$')[2])));
 });
+test('Layout text limits are enforced on the server, including pasted text', () => {
+  assert.throws(()=>validateContent({...defaults,'section.0.text.1':'A'.repeat(65)}));
+  assert.equal(validateContent({...defaults,'section.0.text.1':'A'.repeat(64)})['section.0.text.1'].length,64);
+});

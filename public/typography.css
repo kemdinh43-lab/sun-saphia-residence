@@ -65,3 +65,5 @@ dialog .dialog-close{font-family:Arial,sans-serif;font-size:32px;font-weight:400
  .gallery .carousel-card.is-active .carousel-image{transform:scale(1.5)}
  .gallery .carousel-card h4{white-space:normal;overflow-wrap:normal;text-wrap:balance;min-height:54px}
 }
+/* Editable text must wrap inside its layout column. */
+[data-cms]{overflow-wrap:anywhere;white-space:pre-line}

@@ -1,4 +1,5 @@
 import { HttpError, bytes, json } from './http.js';
+import { imageDimensions } from './image-dimensions.js';
 
 export function cloudinaryEnabled(env) {
   return /^[a-z0-9_-]{1,100}$/.test(env.CLOUDINARY_CLOUD_NAME || '') && Boolean(env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET);
@@ -45,6 +46,7 @@ export async function uploadMedia(request,env,ctx) {
   if(!mediaEnabled(env))throw unavailable();
   const data=await bytes(request,8*1024*1024),type=request.headers.get('content-type')?.split(';')[0];
   validateImage(data,type);
+  const dimensions=imageDimensions(data,type);
   const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[type],id=crypto.randomUUID()+'.'+ext;
   let name;try{name=decodeURIComponent(request.headers.get('x-file-name')||'image.'+ext).slice(0,200);}catch{throw new HttpError(400,'Tên ảnh không hợp lệ.');}
   if(cloudinaryEnabled(env)) {
@@ -61,7 +63,7 @@ export async function uploadMedia(request,env,ctx) {
     try {await env.DB.prepare('INSERT INTO media(id,original_name,content_type,size) VALUES(?,?,?,?)').bind(id,name,type,data.byteLength).run();}
     catch(error){await env.MEDIA.delete(id);throw error;}
   }
-  return json({id,url:'/media/'+id,original_name:name},201);
+  return json({id,url:'/media/'+id,original_name:name,...dimensions},201);
 }
 export async function getMedia(env,id) {
   if(!/^[a-f0-9-]{36}\.(png|jpg|webp)$/.test(id))throw new HttpError(404,'Không tìm thấy ảnh.');
