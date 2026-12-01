@@ -171,12 +171,13 @@ export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(deliverLeadMail(env)); },
   async fetch(request, env, ctx) {
     const requestUrl = new URL(request.url), path = requestUrl.pathname;
-    if (env.STUDIO_ORIGIN && ['127.0.0.1','localhost','[::1]'].includes(requestUrl.hostname)
+    const localPreview=env.LOCAL_PREVIEW==='true'||['127.0.0.1','localhost','[::1]'].includes(requestUrl.hostname);
+    if (env.STUDIO_ORIGIN && localPreview
       && path.startsWith('/api/admin/') && !readOnly(request) && request.headers.get('x-studio-local')!=='1') {
       return secureResponse(json({error:'Bạn đang ở bản chạy thử. Mở https://duansunsaphiadanang.vn/admin/ để cập nhật website chính thức.'},409),{privatePage:true});
     }
     // Normal local links lead the owner to the real CMS. Developers opt in explicitly.
-    if (['127.0.0.1','localhost','[::1]'].includes(requestUrl.hostname) && readOnly(request)
+    if (localPreview && readOnly(request)
       && ['/','/admin','/admin/','/admin/index.html'].includes(path) && requestUrl.searchParams.get('local') !== '1') {
       try { const official=new URL(env.STUDIO_ORIGIN);if(official.protocol==='https:')return secureResponse(Response.redirect(new URL(path,official.origin).href,307),{privatePage:true}); }catch{}
     }
