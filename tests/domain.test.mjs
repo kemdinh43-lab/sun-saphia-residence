@@ -18,7 +18,7 @@ test('Ordinary local entry points route the owner to the official website and CM
  const env={STUDIO_ORIGIN:'https://duansunsaphiadanang.vn',ASSETS:{fetch:()=>new Response('local asset')}};
  for(const path of ['/','/admin','/admin/','/admin/index.html']){
   const response=await worker.fetch(new Request('http://127.0.0.1:8787'+path),env,{});
-  assert.equal(response.status,307);assert.equal(response.headers.get('location'),'https://duansunsaphiadanang.vn'+path);
+  assert.equal(response.status,200);const html=await response.text();assert(html.includes('/admin/official-site.js'));assert(html.includes('https://duansunsaphiadanang.vn'+path));
  }
  const local=await worker.fetch(new Request('http://127.0.0.1:8787/admin/?local=1'),env,{});
  assert.equal(local.status,200);assert.equal(await local.text(),'local asset');

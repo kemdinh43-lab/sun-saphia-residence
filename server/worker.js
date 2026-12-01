@@ -179,7 +179,7 @@ export default {
     // Normal local links lead the owner to the real CMS. Developers opt in explicitly.
     if (localPreview && readOnly(request)
       && ['/','/admin','/admin/','/admin/index.html'].includes(path) && requestUrl.searchParams.get('local') !== '1') {
-      try { const official=new URL(env.STUDIO_ORIGIN);if(official.protocol==='https:')return secureResponse(Response.redirect(new URL(path,official.origin).href,307),{privatePage:true}); }catch{}
+      try { const official=new URL(env.STUDIO_ORIGIN);if(official.protocol==='https:')return secureResponse(new Response('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mở website chính thức</title><script defer src="/admin/official-site.js"></script></head><body><p>Đang mở website chính thức…</p><a href="https://duansunsaphiadanang.vn'+path+'">Tiếp tục trên website chính thức</a></body></html>',{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}}),{privatePage:true}); }catch{}
     }
     const privatePage = path.startsWith('/admin') || path.startsWith('/api') || path === '/preview' || path.startsWith('/preview/');
     try {
