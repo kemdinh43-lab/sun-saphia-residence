@@ -13,3 +13,18 @@ test('Official domain redirects HTTP and www while preserving the path and query
   assert.equal(response.status, 200);
   assert.equal(await response.text(), 'asset');
 });
+
+test('Ordinary local entry points route the owner to the official website and CMS',async()=>{
+ const env={STUDIO_ORIGIN:'https://duansunsaphiadanang.vn',ASSETS:{fetch:()=>new Response('local asset')}};
+ for(const path of ['/','/admin','/admin/','/admin/index.html']){
+  const response=await worker.fetch(new Request('http://127.0.0.1:8787'+path),env,{});
+  assert.equal(response.status,307);assert.equal(response.headers.get('location'),'https://duansunsaphiadanang.vn'+path);
+ }
+ const local=await worker.fetch(new Request('http://127.0.0.1:8787/admin/?local=1'),env,{});
+ assert.equal(local.status,200);assert.equal(await local.text(),'local asset');
+});
+
+test('Old local admin tabs cannot silently publish changes into the test database',async()=>{
+ const response=await worker.fetch(new Request('http://127.0.0.1:8787/api/admin/publish',{method:'POST'}),{STUDIO_ORIGIN:'https://duansunsaphiadanang.vn'},{});
+ assert.equal(response.status,409);assert((await response.json()).error.includes('duansunsaphiadanang.vn/admin/'));
+});

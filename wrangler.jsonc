@@ -19,6 +19,7 @@
     }
   ],
   "vars": {
+    "STUDIO_ORIGIN": "https://duansunsaphiadanang.vn",
     "SITE_ORIGIN": "https://duansunsaphiadanang.vn",
     "ADMIN_EMAIL": "residencesunsaphia@gmail.com",
     "GA4_MEASUREMENT_ID": "G-P8L95C9MWH",

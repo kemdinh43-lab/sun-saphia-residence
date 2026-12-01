@@ -6,6 +6,7 @@ import { listPosts, getPost, savePost, publishPost, publicPosts, articleCard, bl
 
 import { deliverLeadMail } from './lead-mail.js';
 import { mediaEnabled, uploadMedia, getMedia } from './media.js';
+import { mediaLibrary } from './media-library.js';
 
 const readOnly = request => ['GET', 'HEAD'].includes(request.method);
 async function adminApi(request, env, path, ctx) {
@@ -66,7 +67,8 @@ async function adminApi(request, env, path, ctx) {
   }
   if (path === '/api/admin/media' && request.method === 'GET') {
     const result = await env.DB.prepare('SELECT * FROM media ORDER BY created_at DESC LIMIT 100').all();
-    return json({ media: result.results.map(item => ({ ...item, url: '/media/' + item.id })) });
+    const [draft,live]=await Promise.all([state(env),published(env)]);
+    return json({ media: mediaLibrary(result.results,[live.values,draft.values]) });
   }
   if (path === '/api/admin/media' && request.method === 'POST') {
     await limited(env,'media-upload:'+user.email,30,60);
@@ -155,7 +157,9 @@ async function route(request, env, ctx) {
       if (backup) { const headers = new Headers(backup.headers); headers.set('cache-control','no-cache'); headers.set('x-content-status','last-published'); return new Response(backup.body, { headers }); }
       throw error;
     }
-    const response = await renderPage(request, env, content.values,false,postCards);
+    const rendered = await renderPage(request, env, content.values,false,postCards);
+    const publicHeaders=new Headers(rendered.headers);publicHeaders.set('x-cms-revision',content.id);
+    const response=new Response(rendered.body,{status:rendered.status,headers:publicHeaders});
     const headers = new Headers(response.headers); headers.set('cache-control','public, max-age=86400');
     ctx.waitUntil(cache.put(cacheKey, new Response(response.clone().body, { status: response.status, headers })));
     return response;
@@ -166,7 +170,16 @@ async function route(request, env, ctx) {
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(deliverLeadMail(env)); },
   async fetch(request, env, ctx) {
-    const path = new URL(request.url).pathname;
+    const requestUrl = new URL(request.url), path = requestUrl.pathname;
+    if (env.STUDIO_ORIGIN && ['127.0.0.1','localhost','[::1]'].includes(requestUrl.hostname)
+      && path.startsWith('/api/admin/') && !readOnly(request) && request.headers.get('x-studio-local')!=='1') {
+      return secureResponse(json({error:'Bạn đang ở bản chạy thử. Mở https://duansunsaphiadanang.vn/admin/ để cập nhật website chính thức.'},409),{privatePage:true});
+    }
+    // Normal local links lead the owner to the real CMS. Developers opt in explicitly.
+    if (['127.0.0.1','localhost','[::1]'].includes(requestUrl.hostname) && readOnly(request)
+      && ['/','/admin','/admin/','/admin/index.html'].includes(path) && requestUrl.searchParams.get('local') !== '1') {
+      try { const official=new URL(env.STUDIO_ORIGIN);if(official.protocol==='https:')return secureResponse(Response.redirect(new URL(path,official.origin).href,307),{privatePage:true}); }catch{}
+    }
     const privatePage = path.startsWith('/admin') || path.startsWith('/api') || path === '/preview' || path.startsWith('/preview/');
     try {
       let response = await route(request, env, ctx);

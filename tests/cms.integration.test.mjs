@@ -47,7 +47,7 @@ test('Worker: authentication, private drafts, preview, atomic publication, media
     assert.equal((await request('/api/admin/draft','PUT',{values:original,version:content.version})).status,409,'Stale editor cannot overwrite a newer draft');
     assert.equal((await request('/api/admin/publish','POST',{draftId:saved.draftId,version:content.version})).status,409,'Stale version cannot publish');
     assert.equal((await request('/api/admin/publish','POST',saved)).status,200);
-    const live=await request('/');const html=await live.text();assert(html.includes(marker));assert(html.includes('<title>Tiêu đề thử nghiệm</title>'));
+    const live=await request('/');const html=await live.text();assert.equal(live.headers.get('x-cms-revision'),saved.draftId);assert(html.includes(marker));assert(html.includes('<title>Tiêu đề thử nghiệm</title>'));
     assert.equal((await request('/api/admin/draft','PUT',{values:{...changed,'film.youtube':'javascript:alert(1)'},version:saved.version})).status,400);
     const attack='</script><script>alert(1)</script>';
     const xss=await (await request('/api/admin/draft','PUT',{values:{...changed,[key]:attack},version:saved.version})).json();

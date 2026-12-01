@@ -8,19 +8,20 @@ function dirty() { return JSON.stringify(values) !== saved; }
 function controls() {
   if (!model) return;
   $('#save').disabled = busy || !dirty();
-  $('#publish').disabled = busy || dirty() || imageProblems.size > 0 || model.draftId === model.publishedId;
+  $('#publish').disabled = busy || imageProblems.size > 0 || (!dirty() && model.draftId === model.publishedId);
+  $('#publish').textContent=busy?'Đang xử lý…':'Cập nhật website';
   $('#preview').disabled = busy || dirty();
-  $('#save-state').textContent = busy ? 'Đang xử lý…' : dirty() ? 'Có thay đổi chưa lưu · Preview bên cạnh đã cập nhật.' : 'Đã lưu · Bản nháp riêng với website công khai';
+  $('#save-state').textContent = busy ? 'Đang xử lý…' : dirty() ? 'Preview đã đổi · Bấm Cập nhật website để áp dụng.' : 'Đã lưu · Bản nháp riêng với website công khai';
   $('#draft-badge').textContent = dirty() ? 'Chưa lưu' : model.draftId === model.publishedId ? 'Đã xuất bản' : 'Bản nháp';
   $('#content-form').querySelectorAll('input,textarea,button').forEach(input => { input.disabled = busy; });
   $('#section-preview').setAttribute('aria-disabled',String(dirty()));
 }
 async function api(path, options = {}) {
-  const response = await fetch('/api/admin/' + path, { credentials: 'same-origin', ...options, headers: { ...(options.body && typeof options.body === 'string' ? { 'content-type': 'application/json' } : {}), ...options.headers } });
+  const response = await fetch('/api/admin/' + path, { credentials: 'same-origin', ...options, headers: { ...(options.body && typeof options.body === 'string' ? { 'content-type': 'application/json' } : {}), ...(new URLSearchParams(location.search).get('local')==='1'?{'x-studio-local':'1'}:{}),...options.headers } });
   let data; try { data = await response.json(); } catch { throw new Error('Không đọc được phản hồi máy chủ. Vui lòng thử lại.'); }
   if (!response.ok) {
     if (response.status === 401 && path !== 'login') { $('#studio-view').hidden = true; $('#login-view').hidden = false; }
-    throw new Error(data.error || 'Không xử lý được yêu cầu.');
+    const error=new Error(data.error || 'Không xử lý được yêu cầu.');error.status=response.status;throw error;
   }
   return data;
 }
@@ -192,14 +193,50 @@ $('#field-search').addEventListener('input',renderFields);
 $('#content-form').addEventListener('submit',event=>event.preventDefault());
 $('#save').addEventListener('click',()=>task(save));
 $('#preview').addEventListener('click',()=>{if(!dirty())window.open('/preview','_blank','noopener');});
-$('#publish').addEventListener('click',()=>task(async()=>{const result=await api('publish',{method:'POST',body:JSON.stringify({draftId:model.draftId,version:model.version})});Object.assign(model,result);message('Đã xuất bản thành công. Nội dung mới đã được chọn cho website công khai.');}));
+$('#publish').addEventListener('click',()=>task(async()=>{
+  if(imageProblems.size)throw new Error('Vui lòng kiểm tra ảnh trước khi cập nhật website.');
+  if(dirty())await save();
+  const result=await api('publish',{method:'POST',body:JSON.stringify({draftId:model.draftId,version:model.version})});
+  Object.assign(model,result);
+  try{
+    const response=await fetch('/?cms-check='+encodeURIComponent(result.publishedId),{cache:'no-store'});
+    if(!response.ok||response.headers.get('x-cms-revision')!==result.publishedId)throw new Error('Chưa xác nhận được bản công khai.');
+    message('Đã cập nhật website chính thức. Bạn có thể bấm Xem website để kiểm tra.');
+  }catch{message('Đã xuất bản. Chưa kiểm tra được trang công khai; bấm Xem website để kiểm tra lại.',true);}
+}));
 document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>switchTab(button.dataset.tab)));
-$('#media-upload').addEventListener('change',event=>{const file=event.target.files[0];if(file)task(async()=>{await uploadImage(file);event.target.value='';await renderMedia($('#media-grid'));message('Đã tải ảnh lên thư viện. Bạn có thể chọn ảnh trong phần Nội dung.');});});
+let bulkUploadRunning=false,stopBulkUpload=false,retryUploadFiles=[];
+async function startBulkUpload(files){
+  if(busy){message('Đang xử lý yêu cầu trước. Vui lòng chờ.',true);return;}
+  if(!files.length)return;
+  if(files.length>20){message('Mỗi lần chọn tối đa 20 ảnh, mỗi ảnh tối đa 8 MB.',true);$('#media-upload').value='';return;}
+  await task(async()=>{
+    bulkUploadRunning=true;stopBulkUpload=false;retryUploadFiles=[];
+    $('#upload-progress').hidden=false;$('#upload-stop').hidden=false;$('#upload-stop').disabled=false;$('#upload-retry').hidden=true;$('#media-upload').disabled=true;
+    try{
+      const {uploadBatch}=await import('/admin/upload-batch.js');
+      const rows=await uploadBatch(files,{upload:uploadImage,shouldStop:()=>stopBulkUpload,onChange:rows=>{
+        const success=rows.filter(row=>row.status==='success').length,failed=rows.filter(row=>row.status==='error').length;
+        $('#upload-summary').textContent=`${success} / ${rows.length} ảnh đã tải xong${failed?` · ${failed} ảnh lỗi`:''}`;
+        $('#upload-meter').max=rows.length;$('#upload-meter').value=rows.filter(row=>['success','error','stopped'].includes(row.status)).length;
+        $('#upload-results').replaceChildren(...rows.map(row=>{const item=el('li',undefined,'upload-row '+row.status);const status={waiting:'Đang chờ',uploading:'Đang tải…',success:'Đã tải xong',error:row.error,stopped:'Chưa tải (đã dừng)'}[row.status];item.append(el('span',row.file.name),el('small',status));return item;}));
+      }});
+      retryUploadFiles=rows.filter(row=>row.status!=='success').map(row=>row.file);
+      $('#upload-retry').hidden=retryUploadFiles.length===0;
+      const count=rows.length-retryUploadFiles.length;
+      await renderMedia($('#media-grid'));
+      message(`Đã tải ${count} / ${rows.length} ảnh vào thư viện.${retryUploadFiles.length?' Bạn có thể thử lại các ảnh chưa tải được.':' Bạn có thể chọn dùng các ảnh này ngay.'}`,retryUploadFiles.length>0);
+    }finally{bulkUploadRunning=false;$('#media-upload').disabled=model.mediaEnabled===false;$('#media-upload').value='';$('#upload-stop').hidden=true;}
+  });
+}
+$('#media-upload').addEventListener('change',event=>startBulkUpload([...event.target.files]));
+$('#upload-stop').addEventListener('click',()=>{stopBulkUpload=true;$('#upload-stop').disabled=true;});
+$('#upload-retry').addEventListener('click',()=>startBulkUpload([...retryUploadFiles]));
 $('#close-picker').addEventListener('click',()=>$('#media-picker').close());
 $('#section-preview').addEventListener('click',event=>{if(dirty()){event.preventDefault();message('Hãy lưu nháp trước khi xem section vừa sửa.',true);}});
 $('#section-map').open=false;
 window.SaphiaStudio={api,el,message,uploadImage,date,chooseMedia:async callback=>{pickerCallback=callback;await renderMedia($('#picker-grid'),true);$('#media-picker').showModal();}};
-window.addEventListener('beforeunload',event=>{if(dirty()||window.SaphiaPosts?.isDirty()){event.preventDefault();event.returnValue='';}});
+window.addEventListener('beforeunload',event=>{if(dirty()||bulkUploadRunning||window.SaphiaPosts?.isDirty()){event.preventDefault();event.returnValue='';}});
 api('session').then(openStudio).catch(error=>{if(!error.message.includes('đăng nhập'))$('#login-status').textContent=error.message;});
 
 // Live preview never writes to the published revision.
