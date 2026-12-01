@@ -20,7 +20,12 @@
   ],
   "vars": {
     "SITE_ORIGIN": "https://duansunsaphiadanang.vn",
-    "ADMIN_EMAIL": "residencesunsaphia@gmail.com"
+    "ADMIN_EMAIL": "residencesunsaphia@gmail.com",
+    "GA4_MEASUREMENT_ID": "G-P8L95C9MWH",
+    "SMTP_HOST": "mail90119.maychuemail.com",
+    "SMTP_USER": "info@duansunsaphiadanang.vn",
+    "LEAD_NOTIFY_EMAIL": "residencesunsaphia@gmail.com",
+    "LEAD_MAIL_ENABLED": "true"
   },
   "observability": {
     "enabled": true
@@ -36,5 +41,10 @@
       "pattern": "www.duansunsaphiadanang.vn",
       "custom_domain": true
     }
-  ]
+  ],
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  }
 }

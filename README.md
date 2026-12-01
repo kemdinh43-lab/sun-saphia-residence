@@ -141,3 +141,21 @@ Bộ ảnh Sun Saphia do người dùng cung cấp gồm 15 phối cảnh tòa n
 Section giới thiệu dùng video sóng do người dùng cung cấp, xoay khung hình 180° và phát theo thời gian bình thường. Video nền tự tải khi section xuất hiện, dừng ngoài màn hình, có poster khi giảm chuyển động hoặc tiết kiệm dữ liệu; lớp phủ trắng giữ chữ rõ ràng.
 
 Ba nền trang trí do người dùng cung cấp được đặt một lần tại phần ý tưởng kiến trúc (Apsara), vị trí (chim én), và thông tin dự án (tháp Chăm). File heritage-backgrounds.css điều chỉnh kích thước/vị trí riêng cho desktop, tablet và mobile; hình trang trí cũ ở phần vị trí được ẩn để tránh chồng họa tiết.
+
+## Google Search Console và GA4
+
+- GSC URL-prefix: `https://duansunsaphiadanang.vn/`, tài khoản `residencesunsaphia@gmail.com`; đã gửi `/sitemap.xml`. Giữ nguyên tệp `public/googleac907ff9ec698d56.html` để duy trì xác minh.
+- GA4: tài khoản `417584477`, tài sản `566038421`, luồng web `16432852903`, mã đo lường `G-P8L95C9MWH`; múi giờ Việt Nam, tiền tệ VND.
+- Cấu hình mã đo lường trong `vars.GA4_MEASUREMENT_ID`. Chỉ gắn vào tên miền chính thức; không gắn trang quản trị, bản nháp hoặc workers.dev.
+- Chỉ tải Google Analytics sau khi khách bấm đồng ý đo lường. Khách có thể từ chối; lựa chọn lưu trong trình duyệt. Không bật Google Signals hoặc cá nhân hoá quảng cáo.
+- Sự kiện `contact_click` phân biệt phone/zalo/email; `generate_lead` chỉ gửi khi backend xác nhận lưu form thành công. Không gửi họ tên, số điện thoại, email hoặc ID yêu cầu tư vấn sang Analytics. Tắt đo lường biểu mẫu tự động.
+- Báo cáo GA4: https://analytics.google.com/analytics/web/#/a417584477p566038421/realtime/overview
+
+## Mail tư vấn
+
+- Gửi bằng `info@duansunsaphiadanang.vn` qua SMTPS/TLS 465 tại P.A Việt Nam; mật khẩu nằm trong Worker secret `SMTP_PASSWORD`.
+- Thông báo lead đến `LEAD_NOTIFY_EMAIL=residencesunsaphia@gmail.com`. Khách nhận thư xác nhận đã nhận yêu cầu, chưa xác nhận lịch hẹn.
+- Lead và hai tác vụ mail được lưu cùng một transaction. `lead_mail` ghi trạng thái từng thư; cron mỗi 5 phút thử lại lỗi chắc chắn chưa gửi, tối đa 5 lần. Trạng thái `uncertain` cần kiểm tra nhật ký P.A trước khi gửi lại để tránh trùng.
+- `LEAD_MAIL_ENABLED=false` tạm dừng gửi; vẫn tiếp nhận và lưu form. Chỉ xử lý các tác vụ tạo từ bản tích hợp mail, không gửi hồi tố lead cũ.
+- DNS mail: MX ưu tiên 5 `mail90119.maychuemail.com`, ưu tiên 10 `mx90119.maychuemail.net`; SPF `v=spf1 include:spf.maychuemail.com ~all`; DMARC `v=DMARC1; p=none`. Mail/MX CNAME để DNS only. DKIM lấy thông số từ P.A Việt Nam (không tự tạo khóa khác với khóa máy chủ).
+- Không lưu mật khẩu SMTP trong Git hoặc giao diện trình duyệt.

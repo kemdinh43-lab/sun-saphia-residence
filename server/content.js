@@ -1,5 +1,6 @@
 import schema from './content-schema.json' with { type: 'json' };
 import { HttpError } from './http.js';
+import { analyticsMarkup } from './analytics.js';
 export { schema };
 export const defaults = Object.fromEntries(schema.map(field => [field.key, field.default]));
 const storedValues = value => { const stored = JSON.parse(value); return Object.fromEntries(schema.map(field => [field.key, stored[field.key] ?? field.default])); };
@@ -103,7 +104,7 @@ export async function renderPage(request, env, values, preview = false, postCard
     .on('#site-content', { element(el) { el.setInnerContent(serialize(values), { html: true }); } })
     .on('head', { element(el) {
       const tags = `<meta property="og:title" content="${escapeAttribute(values['seo.title'])}"><meta property="og:description" content="${escapeAttribute(values['seo.description'])}"><meta property="og:type" content="website">${origin && !preview ? `<link rel="canonical" href="${escapeAttribute(origin + '/')}">` : ''}`;
-      el.append(tags, { html: true });
+      el.append(tags + analyticsMarkup(request, env, preview), { html: true });
     } });
   return rewriter.transform(new Response(asset.body, { status: asset.status, headers }));
 }

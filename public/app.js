@@ -186,7 +186,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){closeMenu();menuButton.focus();}});
 matchMedia('(min-width:801px)').addEventListener('change',e=>{if(e.matches)closeMenu();});
 const banner=document.querySelector('.cookie-banner');
-try{banner.hidden=localStorage.getItem('saphia-cookie-consent')==='accepted';}catch{}
+try{banner.hidden=['accepted','declined'].includes(localStorage.getItem('saphia-analytics-consent'));}catch{}
 document.querySelector('.cookie-accept').addEventListener('click',()=>{banner.hidden=true;try{localStorage.setItem('saphia-cookie-consent','accepted');}catch{}});
 const apartmentDialog=document.getElementById('apartments');
 document.querySelectorAll('a[href="#apartments"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();closeMenu();apartmentDialog.showModal();}));
@@ -202,7 +202,7 @@ document.getElementById('consultation-form').addEventListener('submit',async eve
   const data=new FormData(form);
   const response=await fetch('/api/leads',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:data.get('name'),phone:data.get('phone'),email:data.get('email'),consent:data.get('consent')==='on',website:data.get('website')||''})});
   const result=await response.json();if(!response.ok)throw new Error(result.error||'Chưa gửi được đăng ký. Vui lòng thử lại.');
-  status.textContent=result.message;form.reset();
+  status.textContent=result.message;if(result.id)window.dispatchEvent(new Event('saphia:lead-saved'));form.reset();
  }catch(error){status.textContent=error instanceof SyntaxError?'Chưa kết nối được hệ thống tiếp nhận. Vui lòng thử lại sau.':error.message;}
  finally{button.disabled=false;}
 });

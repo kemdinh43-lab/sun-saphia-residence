@@ -4,6 +4,8 @@ import { schema, defaults, initialize, state, revision, saveDraft, publish, publ
 import sections from './sections.json' with { type: 'json' };
 import { listPosts, getPost, savePost, publishPost, publicPosts, articleCard, blogPage, renderArticle } from './posts.js';
 
+import { deliverLeadMail } from './lead-mail.js';
+
 const readOnly = request => ['GET', 'HEAD'].includes(request.method);
 async function adminApi(request, env, path) {
   if (!readOnly(request)) sameOrigin(request);
@@ -95,7 +97,7 @@ async function adminApi(request, env, path) {
   }
   throw new HttpError(404, 'Không tìm thấy chức năng.');
 }
-async function receiveLead(request, env) {
+async function receiveLead(request, env, ctx) {
   sameOrigin(request);
   const body = await bodyJson(request, 5000);
   await limited(env, 'lead:' + (request.headers.get('cf-connecting-ip') || 'local'), 5, 3600);
@@ -105,7 +107,11 @@ async function receiveLead(request, env) {
     || typeof body.email !== 'string' || body.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)
     || body.consent !== true) throw new HttpError(400, 'Vui lòng kiểm tra họ tên, số điện thoại, email và đồng ý cho liên hệ tư vấn.');
   const id = crypto.randomUUID();
-  await env.DB.prepare('INSERT INTO leads(id,name,phone,email) VALUES(?,?,?,?)').bind(id, body.name.trim(), body.phone.trim(), body.email.trim()).run();
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO leads(id,name,phone,email) VALUES(?,?,?,?)').bind(id, body.name.trim(), body.phone.trim(), body.email.trim()),
+    ...['admin','customer'].map(kind => env.DB.prepare('INSERT INTO lead_mail(id,lead_id,kind) VALUES(?,?,?)').bind(crypto.randomUUID(),id,kind))
+  ]);
+  ctx.waitUntil(deliverLeadMail(env,id).catch(() => console.error('Lead email queue processing failed')));
   return json({ id, message: 'Đã nhận đăng ký tư vấn của bạn. Cảm ơn bạn đã quan tâm Sun Saphia Residence.' }, 201);
 }
 async function route(request, env, ctx) {
@@ -118,7 +124,7 @@ async function route(request, env, ctx) {
     return Response.redirect(canonical.origin + path + url.search, 308);
   }
   if (path.startsWith('/api/admin/')) return adminApi(request, env, path);
-  if (path === '/api/leads' && request.method === 'POST') return receiveLead(request, env);
+  if (path === '/api/leads' && request.method === 'POST') return receiveLead(request, env, ctx);
   if (!readOnly(request)) throw new HttpError(405, 'Phương thức không được hỗ trợ.');
   if (path === '/preview') {
     await requireAdmin(request, env);
@@ -179,6 +185,7 @@ async function route(request, env, ctx) {
   return env.ASSETS.fetch(request);
 }
 export default {
+  async scheduled(event, env, ctx) { ctx.waitUntil(deliverLeadMail(env)); },
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
     const privatePage = path.startsWith('/admin') || path.startsWith('/api') || path === '/preview' || path.startsWith('/preview/');
